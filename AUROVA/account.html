@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account - AUROVA</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white">
+        <div class="container">
+            <a class="navbar-brand text-dark" href="index.html">AUROVA</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" href="products.html">Shop</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" href="cart.html">
+                            Cart <span id="cartCount" class="badge bg-dark">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark active" href="account.html">Account</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="bg-dark text-white py-5">
+        <div class="container">
+            <h1 class="display-4 fw-bold">My Account</h1>
+            <p class="lead">Manage your profile and orders</p>
+        </div>
+    </div>
+
+    <!-- Account Content -->
+    <div class="container my-5">
+        <div class="row">
+            <!-- User Profile Card -->
+            <div class="col-lg-4 mb-4">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">Profile Information</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <div class="bg-dark text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                 style="width: 100px; height: 100px; font-size: 2.5rem;">
+                                <span id="userInitial">U</span>
+                            </div>
+                        </div>
+                        <h4 class="fw-bold mb-1" id="userName">Loading...</h4>
+                        <p class="text-muted mb-3" id="userEmail">loading@example.com</p>
+                        <p class="small mb-3">
+                            <span class="badge bg-dark" id="userRole">Customer</span>
+                        </p>
+                        <button class="btn btn-outline-dark w-100 mb-2" id="editProfileBtn">Edit Profile</button>
+                        <button class="btn btn-dark w-100" id="signOutBtn">Sign Out</button>
+                    </div>
+                </div>
+
+                <!-- Admin Link (if applicable) -->
+                <div id="adminLink" class="card mt-3 d-none">
+                    <div class="card-body text-center bg-dark text-white">
+                        <h6 class="fw-bold mb-2">Admin Access</h6>
+                        <a href="admin/dashboard.html" class="btn btn-light">Go to Admin Panel</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Details & Orders -->
+            <div class="col-lg-8">
+                <!-- Account Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-3">
+                        <div class="card stats-card bg-light">
+                            <h3 id="orderCount">0</h3>
+                            <p class="text-muted mb-0">Total Orders</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card stats-card bg-dark text-white">
+                            <h3 id="totalSpent">₱0.00</h3>
+                            <p class="mb-0">Total Spent</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">Recent Orders</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped mb-0">
+                                <thead class="bg-dark text-white">
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Date</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ordersTable">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">
+                                            <div class="spinner-border" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Settings -->
+                <div class="card mt-4">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">Account Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" id="changePasswordBtn">
+                                <span>Change Password</span>
+                                <span>→</span>
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" id="notificationBtn">
+                                <span>Notification Preferences</span>
+                                <span>→</span>
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" id="shippingBtn">
+                                <span>Shipping Addresses</span>
+                                <span>→</span>
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center text-danger" id="deleteAccountBtn">
+                                <span>Delete Account</span>
+                                <span>→</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal fade" id="passwordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">Change Password</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="changePasswordForm">
+                        <div class="mb-3">
+                            <label for="currentPassword" class="form-label">Current Password</label>
+                            <input type="password" class="form-control" id="currentPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="newPassword" minlength="6" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="confirmPassword" minlength="6" required>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-dark">Update Password</button>
+                            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white">
+        <div class="container py-4">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <p class="mb-0">&copy; 2025 AUROVA. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { auth, onAuthStateChanged, db } from './js/firebase-config.js';
+        import { doc, getDoc, updateDoc, collection, query, where, getDocs, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { logout } from './js/auth.js';
+        import { notify } from './js/notifications.js';
+        
+        // Check authentication
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            await loadUserProfile(user);
+            await loadUserOrders(user.uid);
+        });
+        
+        // Load user profile
+        async function loadUserProfile(user) {
+            try {
+                const userDoc = await getDoc(doc(db, 'users', user.uid));
+                
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    document.getElementById('userName').textContent = userData.name || 'User';
+                    document.getElementById('userEmail').textContent = userData.email || user.email;
+                    document.getElementById('userInitial').textContent = (userData.name || 'U')[0].toUpperCase();
+                    document.getElementById('userRole').textContent = (userData.role || 'customer').toUpperCase();
+                    
+                    // Show admin link if user is admin
+                    if (userData.role === 'admin') {
+                        document.getElementById('adminLink').classList.remove('d-none');
+                    }
+                } else {
+                    document.getElementById('userName').textContent = 'User';
+                    document.getElementById('userEmail').textContent = user.email;
+                    document.getElementById('userInitial').textContent = 'U';
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+        
+        // Load user orders
+        async function loadUserOrders(userId) {
+            try {
+                // Try with orderBy first
+                let ordersQuery;
+                try {
+                    ordersQuery = query(
+                        collection(db, 'orders'),
+                        where('userId', '==', userId),
+                        orderBy('orderDate', 'desc'),
+                        limit(10)
+                    );
+                    
+                    const ordersSnapshot = await getDocs(ordersQuery);
+                    const orders = [];
+                    
+                    ordersSnapshot.forEach((doc) => {
+                        orders.push({ id: doc.id, ...doc.data() });
+                    });
+                    
+                    displayOrders(orders);
+                    updateStats(orders);
+                } catch (indexError) {
+                    // If index error, try without orderBy
+                    console.log('Index not available, loading without sorting:', indexError);
+                    ordersQuery = query(
+                        collection(db, 'orders'),
+                        where('userId', '==', userId)
+                    );
+                    
+                    const ordersSnapshot = await getDocs(ordersQuery);
+                    const orders = [];
+                    
+                    ordersSnapshot.forEach((doc) => {
+                        orders.push({ id: doc.id, ...doc.data() });
+                    });
+                    
+                    // Sort client-side
+                    orders.sort((a, b) => {
+                        const dateA = a.orderDate?.seconds || 0;
+                        const dateB = b.orderDate?.seconds || 0;
+                        return dateB - dateA;
+                    });
+                    
+                    displayOrders(orders);
+                    updateStats(orders);
+                }
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('ordersTable').innerHTML = 
+                    '<tr><td colspan="5" class="text-center text-danger">Error loading orders</td></tr>';
+            }
+        }
+        
+        // Display orders
+        function displayOrders(orders) {
+            const tbody = document.getElementById('ordersTable');
+            
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No orders yet</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = orders.map(order => {
+                const date = order.orderDate?.toDate ? order.orderDate.toDate().toLocaleDateString() : 'N/A';
+                const statusClass = order.status === 'delivered' ? 'success' : 
+                                   order.status === 'pending' ? 'warning' : 'info';
+                
+                return `
+                    <tr>
+                        <td class="align-middle"><code>${order.id.substring(0, 8)}</code></td>
+                        <td class="align-middle">${date}</td>
+                        <td class="align-middle fw-bold">₱${order.totalAmount.toFixed(2)}</td>
+                        <td class="align-middle">
+                            <span class="badge bg-${statusClass}">${order.status.toUpperCase()}</span>
+                        </td>
+                        <td class="align-middle">
+                            <button class="btn btn-outline-dark btn-sm">View</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Update stats
+        function updateStats(orders) {
+            const totalOrders = orders.length;
+            const totalSpent = orders.reduce((sum, order) => sum + order.totalAmount, 0);
+            
+            document.getElementById('orderCount').textContent = totalOrders;
+            document.getElementById('totalSpent').textContent = `₱${totalSpent.toFixed(2)}`;
+        }
+        
+        // Sign out button
+        document.getElementById('signOutBtn').addEventListener('click', async () => {
+            notify.confirm(
+                'Are you sure you want to sign out?',
+                'Sign Out',
+                async () => {
+                    try {
+                        await logout();
+                        window.location.href = 'login.html';
+                    } catch (error) {
+                        notify.error('Error signing out: ' + error.message, 'Sign Out Failed');
+                    }
+                }
+            );
+        });
+        
+        // Edit profile button
+        document.getElementById('editProfileBtn').addEventListener('click', () => {
+            const newName = prompt('Enter your new name:', document.getElementById('userName').textContent);
+            if (newName && newName.trim()) {
+                updateProfile(newName.trim());
+            }
+        });
+        
+        // Update profile function
+        async function updateProfile(newName) {
+            try {
+                const user = auth.currentUser;
+                await updateDoc(doc(db, 'users', user.uid), {
+                    name: newName,
+                    displayName: newName
+                });
+                
+                document.getElementById('userName').textContent = newName;
+                document.getElementById('userInitial').textContent = newName[0].toUpperCase();
+                notify.success('Your profile has been updated successfully!', 'Profile Updated');
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                notify.error('Error updating profile: ' + error.message, 'Update Failed');
+            }
+        }
+        
+        // Account settings buttons
+        const passwordModal = new bootstrap.Modal(document.getElementById('passwordModal'));
+        
+        document.getElementById('changePasswordBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            passwordModal.show();
+        });
+        
+        document.getElementById('notificationBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            notify.info(
+                '<strong>Current Settings:</strong><br>' +
+                '✓ Email notifications: Enabled<br>' +
+                '✓ Order updates: Enabled<br>' +
+                '✓ Promotional emails: Enabled<br><br>' +
+                'Full settings customization coming soon!',
+                'Notification Preferences'
+            );
+        });
+        
+        document.getElementById('shippingBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            notify.info(
+                '<strong>Saved Addresses:</strong><br>' +
+                'No saved addresses yet.<br><br>' +
+                'You can save addresses during checkout for faster ordering!',
+                'Shipping Addresses'
+            );
+        });
+        
+        document.getElementById('deleteAccountBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            notify.confirm(
+                '⚠️ <strong>WARNING:</strong> This will permanently delete your account and all order history.<br><br>Are you absolutely sure you want to continue?',
+                'Delete Account',
+                () => {
+                    notify.warning(
+                        'Account deletion requires additional security verification.<br><br>Please contact our support team at <strong>support@aurova.com</strong> to proceed.',
+                        'Additional Verification Required'
+                    );
+                }
+            );
+        });
+        
+        // Change password form
+        document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (newPassword !== confirmPassword) {
+                notify.warning('New passwords do not match!', 'Password Mismatch');
+                return;
+            }
+            
+            if (newPassword === currentPassword) {
+                notify.warning('New password must be different from current password!', 'Same Password');
+                return;
+            }
+            
+            try {
+                // Re-authenticate user
+                const { EmailAuthProvider, reauthenticateWithCredential, updatePassword } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js');
+                
+                const user = auth.currentUser;
+                const credential = EmailAuthProvider.credential(user.email, currentPassword);
+                
+                await reauthenticateWithCredential(user, credential);
+                await updatePassword(user, newPassword);
+                
+                notify.success('Your password has been changed successfully!', 'Password Updated');
+                passwordModal.hide();
+                document.getElementById('changePasswordForm').reset();
+            } catch (error) {
+                console.error('Error changing password:', error);
+                if (error.code === 'auth/wrong-password') {
+                    notify.error('Current password is incorrect!', 'Wrong Password');
+                } else {
+                    notify.error('Error changing password: ' + error.message, 'Password Change Failed');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

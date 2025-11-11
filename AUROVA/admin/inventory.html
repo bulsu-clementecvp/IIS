@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory - AUROVA Admin</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="dashboard.html">AUROVA Admin</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html" target="_blank">View Store</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../account.html">My Account</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="adminSignOut">Sign Out</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-light sidebar admin-sidebar">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="dashboard.html">
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="products.html">
+                                Manage Products
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="inventory.html">
+                                Inventory
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="orders.html">
+                                Orders
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2 fw-bold">Inventory Management</h1>
+                </div>
+
+                <!-- Inventory Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card bg-dark text-white">
+                            <h3 id="totalItems">0</h3>
+                            <p class="mb-0">Total Items</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card bg-light">
+                            <h3 id="lowStockCount">0</h3>
+                            <p class="text-muted mb-0">Low Stock</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card bg-dark text-white">
+                            <h3 id="outOfStockCount">0</h3>
+                            <p class="mb-0">Out of Stock</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card bg-light">
+                            <h3 id="totalValue">₱0.00</h3>
+                            <p class="text-muted mb-0">Total Value</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Options -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row align-items-end">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Filter by Status</label>
+                                        <select class="form-select" id="filterStatus">
+                                            <option value="all">All Products</option>
+                                            <option value="low">Low Stock (≤10)</option>
+                                            <option value="out">Out of Stock</option>
+                                            <option value="good">Good Stock (>10)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Category</label>
+                                        <select class="form-select" id="filterCategory">
+                                            <option value="">All Categories</option>
+                                            <option value="Men">Men</option>
+                                            <option value="Women">Women</option>
+                                            <option value="Kids">Kids</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Type</label>
+                                        <select class="form-select" id="filterType">
+                                            <option value="">All Types</option>
+                                            <option value="SHIRTS">SHIRTS</option>
+                                            <option value="PANTS">PANTS</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button class="btn btn-dark w-100" id="applyFilter">Apply Filter</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Table -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Current Inventory</h5>
+                                <button class="btn btn-light btn-sm" id="exportBtn">Export CSV</button>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-striped mb-0">
+                                        <thead class="bg-dark text-white">
+                                            <tr>
+                                                <th>Product Name</th>
+                                                <th>Category</th>
+                                                <th>Type</th>
+                                                <th>Current Stock</th>
+                                                <th>Price</th>
+                                                <th>Total Value</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="inventoryTable">
+                                            <tr>
+                                                <td colspan="8" class="text-center py-4">
+                                                    <div class="spinner-border" role="status">
+                                                        <span class="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Update Stock Modal -->
+    <div class="modal fade" id="updateStockModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">Update Stock</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="updateStockForm">
+                        <input type="hidden" id="updateProductId">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Product: <span id="updateProductName"></span></label>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Current Stock: <span id="currentStock"></span></label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newStock" class="form-label">New Stock Quantity</label>
+                            <input type="number" class="form-control" id="newStock" min="0" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-dark">Update Stock</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { auth, onAuthStateChanged, db } from '../js/firebase-config.js';
+        import { doc, getDoc, collection, getDocs, updateDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { logout } from '../js/auth.js';
+        
+        let allProducts = [];
+        let updateStockModal;
+        
+        // Check admin authentication
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            const userDoc = await getDoc(doc(db, 'users', user.uid));
+            if (!userDoc.exists() || userDoc.data().role !== 'admin') {
+                alert('Access denied. Admin privileges required.');
+                window.location.href = '../index.html';
+                return;
+            }
+            
+            loadInventory();
+        });
+        
+        // Initialize modal
+        updateStockModal = new bootstrap.Modal(document.getElementById('updateStockModal'));
+        
+        // Load inventory
+        async function loadInventory() {
+            try {
+                const productsSnapshot = await getDocs(collection(db, 'products'));
+                allProducts = [];
+                
+                productsSnapshot.forEach((doc) => {
+                    allProducts.push({ id: doc.id, ...doc.data() });
+                });
+                
+                updateStats();
+                applyFilter();
+            } catch (error) {
+                console.error('Error loading inventory:', error);
+                document.getElementById('inventoryTable').innerHTML = 
+                    '<tr><td colspan="8" class="text-center text-danger">Error loading inventory</td></tr>';
+            }
+        }
+        
+        // Update statistics
+        function updateStats() {
+            const totalItems = allProducts.reduce((sum, p) => sum + p.stock, 0);
+            const lowStock = allProducts.filter(p => p.stock > 0 && p.stock <= 10).length;
+            const outOfStock = allProducts.filter(p => p.stock === 0).length;
+            const totalValue = allProducts.reduce((sum, p) => sum + (p.price * p.stock), 0);
+            
+            document.getElementById('totalItems').textContent = totalItems;
+            document.getElementById('lowStockCount').textContent = lowStock;
+            document.getElementById('outOfStockCount').textContent = outOfStock;
+            document.getElementById('totalValue').textContent = `₱${totalValue.toFixed(2)}`;
+        }
+        
+        // Apply filters
+        function applyFilter() {
+            const status = document.getElementById('filterStatus').value;
+            const category = document.getElementById('filterCategory').value;
+            const type = document.getElementById('filterType').value;
+            
+            let filtered = allProducts.filter(product => {
+                // Status filter
+                let matchStatus = true;
+                if (status === 'low') matchStatus = product.stock > 0 && product.stock <= 10;
+                if (status === 'out') matchStatus = product.stock === 0;
+                if (status === 'good') matchStatus = product.stock > 10;
+                
+                // Category filter
+                const matchCategory = !category || product.category === category;
+                
+                // Type filter
+                const matchType = !type || product.type === type;
+                
+                return matchStatus && matchCategory && matchType;
+            });
+            
+            displayInventory(filtered);
+        }
+        
+        // Display inventory
+        function displayInventory(products) {
+            const tbody = document.getElementById('inventoryTable');
+            
+            if (products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No products found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = products.map(product => {
+                const stockStatus = product.stock === 0 ? 'Out of Stock' : 
+                                   product.stock <= 10 ? 'Low Stock' : 'Good';
+                const statusClass = product.stock === 0 ? 'danger' : 
+                                   product.stock <= 10 ? 'warning' : 'success';
+                const totalValue = product.price * product.stock;
+                
+                return `
+                    <tr>
+                        <td class="align-middle fw-bold">${product.name}</td>
+                        <td class="align-middle">${product.category}</td>
+                        <td class="align-middle">${product.type}</td>
+                        <td class="align-middle">
+                            <span class="badge bg-${statusClass} fs-6">${product.stock}</span>
+                        </td>
+                        <td class="align-middle">₱${product.price.toFixed(2)}</td>
+                        <td class="align-middle fw-bold">₱${totalValue.toFixed(2)}</td>
+                        <td class="align-middle">
+                            <span class="badge bg-${statusClass}">${stockStatus}</span>
+                        </td>
+                        <td class="align-middle">
+                            <button class="btn btn-outline-dark btn-sm" 
+                                    onclick="openUpdateModal('${product.id}', '${product.name}', ${product.stock})">
+                                Update Stock
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Open update stock modal
+        window.openUpdateModal = function(productId, productName, currentStock) {
+            document.getElementById('updateProductId').value = productId;
+            document.getElementById('updateProductName').textContent = productName;
+            document.getElementById('currentStock').textContent = currentStock;
+            document.getElementById('newStock').value = currentStock;
+            updateStockModal.show();
+        };
+        
+        // Update stock form
+        document.getElementById('updateStockForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const productId = document.getElementById('updateProductId').value;
+            const newStock = parseInt(document.getElementById('newStock').value);
+            
+            try {
+                await updateDoc(doc(db, 'products', productId), {
+                    stock: newStock
+                });
+                
+                alert('Stock updated successfully!');
+                updateStockModal.hide();
+                await loadInventory();
+            } catch (error) {
+                alert('Error updating stock: ' + error.message);
+            }
+        });
+        
+        // Apply filter button
+        document.getElementById('applyFilter').addEventListener('click', applyFilter);
+        
+        // Export CSV
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const csv = [
+                ['Product Name', 'Category', 'Type', 'Stock', 'Price', 'Total Value', 'Status'],
+                ...allProducts.map(p => [
+                    p.name,
+                    p.category,
+                    p.type,
+                    p.stock,
+                    p.price.toFixed(2),
+                    (p.price * p.stock).toFixed(2),
+                    p.stock === 0 ? 'Out of Stock' : p.stock <= 10 ? 'Low Stock' : 'Good'
+                ])
+            ].map(row => row.join(',')).join('\n');
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `inventory_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        });
+        
+        // Sign out
+        document.getElementById('adminSignOut').addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to sign out?')) {
+                try {
+                    await logout();
+                    window.location.href = '../login.html';
+                } catch (error) {
+                    alert('Error signing out: ' + error.message);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

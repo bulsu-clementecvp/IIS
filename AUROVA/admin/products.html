@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products - AUROVA Admin</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="dashboard.html">AUROVA Admin</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html" target="_blank">View Store</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../account.html">My Account</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="adminSignOut">Sign Out</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-light sidebar admin-sidebar">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="dashboard.html">
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="products.html">
+                                Manage Products
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="inventory.html">
+                                Inventory
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="orders.html">
+                                Orders
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2 fw-bold">Manage Products</h1>
+                </div>
+
+                <!-- Add/Edit Product Form -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-dark text-white">
+                                <h5 class="mb-0" id="formTitle">Add New Product</h5>
+                            </div>
+                            <div class="card-body">
+                                <!-- Alert Message -->
+                                <div id="alertMessage" class="alert alert-success d-none" role="alert"></div>
+
+                                <form id="productForm">
+                                    <input type="hidden" id="productId">
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="productName" class="form-label">Product Name *</label>
+                                            <input type="text" class="form-control" id="productName" required>
+                                        </div>
+                                        
+                                        <div class="col-md-3 mb-3">
+                                            <label for="productCategory" class="form-label">Category *</label>
+                                            <select class="form-select" id="productCategory" required>
+                                                <option value="">Select...</option>
+                                                <option value="Men">Men</option>
+                                                <option value="Women">Women</option>
+                                                <option value="Kids">Kids</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="col-md-3 mb-3">
+                                            <label for="productType" class="form-label">Type *</label>
+                                            <select class="form-select" id="productType" required>
+                                                <option value="">Select...</option>
+                                                <option value="SHIRTS">SHIRTS</option>
+                                                <option value="PANTS">PANTS</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="productPrice" class="form-label">Price (₱) *</label>
+                                            <input type="number" class="form-control" id="productPrice" step="0.01" min="0" required>
+                                        </div>
+                                        
+                                        <div class="col-md-6 mb-3">
+                                            <label for="productStock" class="form-label">Stock Quantity *</label>
+                                            <input type="number" class="form-control" id="productStock" min="0" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="productDescription" class="form-label">Description</label>
+                                        <textarea class="form-control" id="productDescription" rows="3"></textarea>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="productImage" class="form-label">Product Image *</label>
+                                        <div class="input-group mb-2">
+                                            <input type="file" class="form-control" id="productImageFile" accept="image/*">
+                                            <button class="btn btn-outline-dark" type="button" id="uploadImageBtn">Upload</button>
+                                        </div>
+                                        <small class="text-muted d-block mb-2">Or enter image URL directly:</small>
+                                        <input type="url" class="form-control" id="productImage" placeholder="https://example.com/image.jpg">
+                                        <div class="mt-2" id="imagePreview"></div>
+                                        <div class="progress mt-2 d-none" id="uploadProgress">
+                                            <div class="progress-bar bg-dark" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Available Sizes</label>
+                                        <div class="d-flex gap-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="XS" id="sizeXS">
+                                                <label class="form-check-label" for="sizeXS">XS</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="S" id="sizeS">
+                                                <label class="form-check-label" for="sizeS">S</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="M" id="sizeM">
+                                                <label class="form-check-label" for="sizeM">M</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="L" id="sizeL">
+                                                <label class="form-check-label" for="sizeL">L</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="XL" id="sizeXL">
+                                                <label class="form-check-label" for="sizeXL">XL</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="XXL" id="sizeXXL">
+                                                <label class="form-check-label" for="sizeXXL">XXL</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-dark" id="submitBtn">Add Product</button>
+                                        <button type="button" class="btn btn-outline-dark" id="cancelBtn">Cancel</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products List -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-dark text-white">
+                                <h5 class="mb-0">All Products</h5>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-striped mb-0">
+                                        <thead class="bg-dark text-white">
+                                            <tr>
+                                                <th>Image</th>
+                                                <th>Name</th>
+                                                <th>Category</th>
+                                                <th>Type</th>
+                                                <th>Price</th>
+                                                <th>Stock</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="productsTable">
+                                            <tr>
+                                                <td colspan="7" class="text-center py-4">
+                                                    <div class="spinner-border" role="status">
+                                                        <span class="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { auth, onAuthStateChanged, db, storage } from '../js/firebase-config.js';
+        import { doc, getDoc, collection, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { ref, uploadBytesResumable, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+        import { logout } from '../js/auth.js';
+        import { addProduct } from '../js/products.js';
+        
+        let editingProductId = null;
+        let uploadedImageUrl = '';
+        
+        // Check admin authentication
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            const userDoc = await getDoc(doc(db, 'users', user.uid));
+            if (!userDoc.exists() || userDoc.data().role !== 'admin') {
+                alert('Access denied. Admin privileges required.');
+                window.location.href = '../index.html';
+                return;
+            }
+            
+            loadProducts();
+        });
+        
+        // Upload image to Firebase Storage
+        document.getElementById('uploadImageBtn').addEventListener('click', async () => {
+            const fileInput = document.getElementById('productImageFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select an image file first');
+                return;
+            }
+            
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please select a valid image file');
+                return;
+            }
+            
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Image size should be less than 5MB');
+                return;
+            }
+            
+            try {
+                const uploadBtn = document.getElementById('uploadImageBtn');
+                const progressDiv = document.getElementById('uploadProgress');
+                const progressBar = progressDiv.querySelector('.progress-bar');
+                
+                uploadBtn.disabled = true;
+                uploadBtn.textContent = 'Uploading...';
+                progressDiv.classList.remove('d-none');
+                
+                // Create a unique filename
+                const timestamp = Date.now();
+                const filename = `products/${timestamp}_${file.name}`;
+                const storageRef = ref(storage, filename);
+                
+                // Upload file
+                const uploadTask = uploadBytesResumable(storageRef, file);
+                
+                uploadTask.on('state_changed',
+                    (snapshot) => {
+                        // Progress
+                        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                        progressBar.style.width = progress + '%';
+                    },
+                    (error) => {
+                        // Error
+                        console.error('Upload error:', error);
+                        alert('Error uploading image: ' + error.message);
+                        uploadBtn.disabled = false;
+                        uploadBtn.textContent = 'Upload';
+                        progressDiv.classList.add('d-none');
+                    },
+                    async () => {
+                        // Success
+                        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                        uploadedImageUrl = downloadURL;
+                        document.getElementById('productImage').value = downloadURL;
+                        
+                        // Show preview
+                        document.getElementById('imagePreview').innerHTML = `
+                            <img src="${downloadURL}" alt="Preview" class="img-thumbnail mt-2" style="max-width: 200px;">
+                            <p class="text-success small mt-1">✓ Image uploaded successfully!</p>
+                        `;
+                        
+                        uploadBtn.disabled = false;
+                        uploadBtn.textContent = 'Upload';
+                        progressDiv.classList.add('d-none');
+                        progressBar.style.width = '0%';
+                    }
+                );
+            } catch (error) {
+                console.error('Error uploading image:', error);
+                alert('Error uploading image: ' + error.message);
+            }
+        });
+        
+        // Preview image when URL is entered manually
+        document.getElementById('productImage').addEventListener('blur', function() {
+            const url = this.value;
+            if (url) {
+                document.getElementById('imagePreview').innerHTML = `
+                    <img src="${url}" alt="Preview" class="img-thumbnail mt-2" style="max-width: 200px;" 
+                         onerror="this.parentElement.innerHTML='<p class=\'text-danger small\'>Invalid image URL</p>'">
+                `;
+            }
+        });
+        
+        // Load all products
+        async function loadProducts() {
+            try {
+                const productsSnapshot = await getDocs(collection(db, 'products'));
+                const products = [];
+                
+                productsSnapshot.forEach((doc) => {
+                    products.push({ id: doc.id, ...doc.data() });
+                });
+                
+                displayProducts(products);
+            } catch (error) {
+                console.error('Error loading products:', error);
+                document.getElementById('productsTable').innerHTML = 
+                    '<tr><td colspan="7" class="text-center text-danger">Error loading products</td></tr>';
+            }
+        }
+        
+        // Display products
+        function displayProducts(products) {
+            const tbody = document.getElementById('productsTable');
+            
+            if (products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No products yet</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = products.map(product => `
+                <tr>
+                    <td>
+                        <img src="${product.imageUrl || 'https://via.placeholder.com/60x60/CCCCCC/000000'}" 
+                             alt="${product.name}" 
+                             style="width: 60px; height: 60px; object-fit: cover; border: 1px solid #000;">
+                    </td>
+                    <td class="align-middle fw-bold">${product.name}</td>
+                    <td class="align-middle">${product.category}</td>
+                    <td class="align-middle">${product.type}</td>
+                    <td class="align-middle">₱${product.price.toFixed(2)}</td>
+                    <td class="align-middle">
+                        <span class="badge ${product.stock <= 10 ? 'bg-danger' : 'bg-success'}">
+                            ${product.stock}
+                        </span>
+                    </td>
+                    <td class="align-middle">
+                        <button class="btn btn-outline-dark btn-sm me-1" onclick="editProduct('${product.id}')">
+                            Edit
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="deleteProduct('${product.id}', '${product.name}')">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Submit product form
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const productData = {
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                type: document.getElementById('productType').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                stock: parseInt(document.getElementById('productStock').value),
+                description: document.getElementById('productDescription').value,
+                imageUrl: document.getElementById('productImage').value,
+                sizes: Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value)
+            };
+            
+            const alertDiv = document.getElementById('alertMessage');
+            
+            try {
+                if (editingProductId) {
+                    // Update existing product
+                    await updateDoc(doc(db, 'products', editingProductId), {
+                        ...productData,
+                        updatedAt: serverTimestamp()
+                    });
+                    alertDiv.textContent = 'Product updated successfully!';
+                } else {
+                    // Add new product
+                    await addProduct(productData);
+                    alertDiv.textContent = 'Product added successfully!';
+                }
+                
+                alertDiv.classList.remove('d-none', 'alert-danger');
+                alertDiv.classList.add('alert-success');
+                
+                // Reset form and reload products
+                resetForm();
+                await loadProducts();
+                
+                // Hide alert after 3 seconds
+                setTimeout(() => {
+                    alertDiv.classList.add('d-none');
+                }, 3000);
+            } catch (error) {
+                alertDiv.textContent = 'Error: ' + error.message;
+                alertDiv.classList.remove('d-none', 'alert-success');
+                alertDiv.classList.add('alert-danger');
+            }
+        });
+        
+        // Edit product
+        window.editProduct = async function(productId) {
+            try {
+                const productDoc = await getDoc(doc(db, 'products', productId));
+                if (!productDoc.exists()) return;
+                
+                const product = productDoc.data();
+                editingProductId = productId;
+                
+                document.getElementById('formTitle').textContent = 'Edit Product';
+                document.getElementById('submitBtn').textContent = 'Update Product';
+                document.getElementById('productId').value = productId;
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productCategory').value = product.category;
+                document.getElementById('productType').value = product.type;
+                document.getElementById('productPrice').value = product.price;
+                document.getElementById('productStock').value = product.stock;
+                document.getElementById('productDescription').value = product.description || '';
+                document.getElementById('productImage').value = product.imageUrl || '';
+                
+                // Set size checkboxes
+                document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                    cb.checked = product.sizes?.includes(cb.value) || false;
+                });
+                
+                // Scroll to form
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (error) {
+                alert('Error loading product: ' + error.message);
+            }
+        };
+        
+        // Delete product
+        window.deleteProduct = async function(productId, productName) {
+            if (!confirm(`Are you sure you want to delete "${productName}"?`)) return;
+            
+            try {
+                await deleteDoc(doc(db, 'products', productId));
+                alert('Product deleted successfully!');
+                await loadProducts();
+            } catch (error) {
+                alert('Error deleting product: ' + error.message);
+            }
+        };
+        
+        // Cancel/Reset form
+        document.getElementById('cancelBtn').addEventListener('click', resetForm);
+        
+        function resetForm() {
+            editingProductId = null;
+            document.getElementById('formTitle').textContent = 'Add New Product';
+            document.getElementById('submitBtn').textContent = 'Add Product';
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+        }
+        
+        // Sign out
+        document.getElementById('adminSignOut').addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to sign out?')) {
+                try {
+                    await logout();
+                    window.location.href = '../login.html';
+                } catch (error) {
+                    alert('Error signing out: ' + error.message);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

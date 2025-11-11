@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - AUROVA Admin</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="dashboard.html">AUROVA Admin</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html" target="_blank">View Store</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../account.html">My Account</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="adminSignOut">Sign Out</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-light sidebar admin-sidebar">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="dashboard.html">
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="products.html">
+                                Manage Products
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="inventory.html">
+                                Inventory
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="orders.html">
+                                Orders
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2 fw-bold">Order Management</h1>
+                </div>
+
+                <!-- Order Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card bg-dark text-white">
+                            <h3 id="totalOrders">0</h3>
+                            <p class="mb-0">Total Orders</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card bg-warning">
+                            <h3 id="pendingOrders">0</h3>
+                            <p class="mb-0">Pending</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card bg-info text-white">
+                            <h3 id="processingOrders">0</h3>
+                            <p class="mb-0">Processing</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card bg-success text-white">
+                            <h3 id="deliveredOrders">0</h3>
+                            <p class="mb-0">Delivered</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Options -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row align-items-end">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Filter by Status</label>
+                                        <select class="form-select" id="filterStatus">
+                                            <option value="">All Orders</option>
+                                            <option value="pending">Pending</option>
+                                            <option value="processing">Processing</option>
+                                            <option value="shipped">Shipped</option>
+                                            <option value="delivered">Delivered</option>
+                                            <option value="cancelled">Cancelled</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Date Range</label>
+                                        <select class="form-select" id="filterDate">
+                                            <option value="all">All Time</option>
+                                            <option value="today">Today</option>
+                                            <option value="week">This Week</option>
+                                            <option value="month">This Month</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Search by Customer Email</label>
+                                        <input type="text" class="form-control" id="searchEmail" placeholder="customer@example.com">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-dark w-100" id="applyFilter">Apply Filter</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orders Table -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">All Orders</h5>
+                                <button class="btn btn-light btn-sm" id="exportBtn">Export CSV</button>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-striped mb-0">
+                                        <thead class="bg-dark text-white">
+                                            <tr>
+                                                <th>Order ID</th>
+                                                <th>Customer Email</th>
+                                                <th>Date</th>
+                                                <th>Items</th>
+                                                <th>Total</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="ordersTable">
+                                            <tr>
+                                                <td colspan="7" class="text-center py-4">
+                                                    <div class="spinner-border" role="status">
+                                                        <span class="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal fade" id="orderDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">Order Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Order ID:</strong> <span id="detailOrderId"></span></p>
+                            <p><strong>Customer:</strong> <span id="detailCustomer"></span></p>
+                            <p><strong>Date:</strong> <span id="detailDate"></span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Status:</strong> <span id="detailStatus"></span></p>
+                            <p><strong>Total:</strong> <span id="detailTotal"></span></p>
+                        </div>
+                    </div>
+                    
+                    <h6 class="fw-bold mb-3">Order Items</h6>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Size</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderItemsTable">
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <h6 class="fw-bold mb-3 mt-4">Update Order Status</h6>
+                    <form id="updateStatusForm">
+                        <input type="hidden" id="updateOrderId">
+                        <div class="mb-3">
+                            <select class="form-select" id="newStatus" required>
+                                <option value="pending">Pending</option>
+                                <option value="processing">Processing</option>
+                                <option value="shipped">Shipped</option>
+                                <option value="delivered">Delivered</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100">Update Status</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { auth, onAuthStateChanged, db } from '../js/firebase-config.js';
+        import { doc, getDoc, collection, getDocs, updateDoc, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { logout } from '../js/auth.js';
+        
+        let allOrders = [];
+        let orderDetailsModal;
+        
+        // Check admin authentication
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            const userDoc = await getDoc(doc(db, 'users', user.uid));
+            if (!userDoc.exists() || userDoc.data().role !== 'admin') {
+                alert('Access denied. Admin privileges required.');
+                window.location.href = '../index.html';
+                return;
+            }
+            
+            loadOrders();
+        });
+        
+        // Initialize modal
+        orderDetailsModal = new bootstrap.Modal(document.getElementById('orderDetailsModal'));
+        
+        // Load all orders
+        async function loadOrders() {
+            try {
+                const ordersQuery = query(collection(db, 'orders'), orderBy('orderDate', 'desc'));
+                const ordersSnapshot = await getDocs(ordersQuery);
+                allOrders = [];
+                
+                ordersSnapshot.forEach((doc) => {
+                    allOrders.push({ id: doc.id, ...doc.data() });
+                });
+                
+                updateStats();
+                applyFilter();
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('ordersTable').innerHTML = 
+                    '<tr><td colspan="7" class="text-center text-danger">Error loading orders</td></tr>';
+            }
+        }
+        
+        // Update statistics
+        function updateStats() {
+            const pending = allOrders.filter(o => o.status === 'pending').length;
+            const processing = allOrders.filter(o => o.status === 'processing').length;
+            const delivered = allOrders.filter(o => o.status === 'delivered').length;
+            
+            document.getElementById('totalOrders').textContent = allOrders.length;
+            document.getElementById('pendingOrders').textContent = pending;
+            document.getElementById('processingOrders').textContent = processing;
+            document.getElementById('deliveredOrders').textContent = delivered;
+        }
+        
+        // Apply filters
+        function applyFilter() {
+            const status = document.getElementById('filterStatus').value;
+            const dateRange = document.getElementById('filterDate').value;
+            const searchEmail = document.getElementById('searchEmail').value.toLowerCase();
+            
+            let filtered = allOrders.filter(order => {
+                // Status filter
+                const matchStatus = !status || order.status === status;
+                
+                // Email search
+                const matchEmail = !searchEmail || order.customerEmail.toLowerCase().includes(searchEmail);
+                
+                // Date filter
+                let matchDate = true;
+                if (dateRange !== 'all' && order.orderDate) {
+                    const orderDate = order.orderDate.toDate ? order.orderDate.toDate() : new Date(order.orderDate);
+                    const now = new Date();
+                    
+                    if (dateRange === 'today') {
+                        matchDate = orderDate.toDateString() === now.toDateString();
+                    } else if (dateRange === 'week') {
+                        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                        matchDate = orderDate >= weekAgo;
+                    } else if (dateRange === 'month') {
+                        const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                        matchDate = orderDate >= monthAgo;
+                    }
+                }
+                
+                return matchStatus && matchEmail && matchDate;
+            });
+            
+            displayOrders(filtered);
+        }
+        
+        // Display orders
+        function displayOrders(orders) {
+            const tbody = document.getElementById('ordersTable');
+            
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No orders found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = orders.map(order => {
+                const date = order.orderDate?.toDate ? order.orderDate.toDate().toLocaleDateString() : 'N/A';
+                const statusClass = 
+                    order.status === 'delivered' ? 'success' :
+                    order.status === 'pending' ? 'warning' :
+                    order.status === 'cancelled' ? 'danger' : 'info';
+                
+                return `
+                    <tr>
+                        <td class="align-middle"><code>${order.id.substring(0, 8)}</code></td>
+                        <td class="align-middle">${order.customerEmail}</td>
+                        <td class="align-middle">${date}</td>
+                        <td class="align-middle">${order.items?.length || 0} item(s)</td>
+                        <td class="align-middle fw-bold">₱${order.totalAmount.toFixed(2)}</td>
+                        <td class="align-middle">
+                            <span class="badge bg-${statusClass}">${order.status.toUpperCase()}</span>
+                        </td>
+                        <td class="align-middle">
+                            <button class="btn btn-outline-dark btn-sm" 
+                                    onclick="viewOrderDetails('${order.id}')">
+                                View Details
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // View order details
+        window.viewOrderDetails = async function(orderId) {
+            try {
+                const orderDoc = await getDoc(doc(db, 'orders', orderId));
+                if (!orderDoc.exists()) return;
+                
+                const order = orderDoc.data();
+                const date = order.orderDate?.toDate ? order.orderDate.toDate().toLocaleString() : 'N/A';
+                
+                document.getElementById('detailOrderId').textContent = orderId.substring(0, 8);
+                document.getElementById('detailCustomer').textContent = order.customerEmail;
+                document.getElementById('detailDate').textContent = date;
+                document.getElementById('detailStatus').innerHTML = `<span class="badge bg-secondary">${order.status.toUpperCase()}</span>`;
+                document.getElementById('detailTotal').textContent = `₱${order.totalAmount.toFixed(2)}`;
+                document.getElementById('updateOrderId').value = orderId;
+                document.getElementById('newStatus').value = order.status;
+                
+                // Display order items
+                const itemsTable = document.getElementById('orderItemsTable');
+                itemsTable.innerHTML = order.items.map(item => `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.size || 'N/A'}</td>
+                        <td>${item.quantity}</td>
+                        <td>₱${item.price.toFixed(2)}</td>
+                        <td class="fw-bold">₱${(item.price * item.quantity).toFixed(2)}</td>
+                    </tr>
+                `).join('');
+                
+                orderDetailsModal.show();
+            } catch (error) {
+                alert('Error loading order details: ' + error.message);
+            }
+        };
+        
+        // Update order status
+        document.getElementById('updateStatusForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const orderId = document.getElementById('updateOrderId').value;
+            const newStatus = document.getElementById('newStatus').value;
+            
+            try {
+                await updateDoc(doc(db, 'orders', orderId), {
+                    status: newStatus
+                });
+                
+                alert('Order status updated successfully!');
+                orderDetailsModal.hide();
+                await loadOrders();
+            } catch (error) {
+                alert('Error updating order: ' + error.message);
+            }
+        });
+        
+        // Apply filter button
+        document.getElementById('applyFilter').addEventListener('click', applyFilter);
+        
+        // Export CSV
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const csv = [
+                ['Order ID', 'Customer', 'Date', 'Items', 'Total', 'Status'],
+                ...allOrders.map(o => [
+                    o.id,
+                    o.customerEmail,
+                    o.orderDate?.toDate ? o.orderDate.toDate().toLocaleDateString() : 'N/A',
+                    o.items?.length || 0,
+                    o.totalAmount.toFixed(2),
+                    o.status
+                ])
+            ].map(row => row.join(',')).join('\n');
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `orders_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        });
+        
+        // Sign out
+        document.getElementById('adminSignOut').addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to sign out?')) {
+                try {
+                    await logout();
+                    window.location.href = '../login.html';
+                } catch (error) {
+                    alert('Error signing out: ' + error.message);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

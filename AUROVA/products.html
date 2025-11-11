@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop - AUROVA</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white">
+        <div class="container">
+            <a class="navbar-brand text-dark" href="index.html">AUROVA</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark active" href="products.html">Shop</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" href="cart.html">
+                            Cart <span id="cartCount" class="badge bg-dark">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" id="authNav">
+                        <a class="nav-link text-dark" href="login.html">Login</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="bg-dark text-white py-5">
+        <div class="container">
+            <h1 class="display-4 fw-bold">Shop All Products</h1>
+            <p class="lead">Browse our collection of premium fashion</p>
+        </div>
+    </div>
+
+    <!-- Filter & Products Section -->
+    <div class="container my-5">
+        <div class="row">
+            <!-- Filters Sidebar -->
+            <div class="col-lg-3 mb-4">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">Filters</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Category Filter -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold">Category</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="category" id="catAll" value="" checked>
+                                <label class="form-check-label" for="catAll">All</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="category" id="catMen" value="Men">
+                                <label class="form-check-label" for="catMen">Men</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="category" id="catWomen" value="Women">
+                                <label class="form-check-label" for="catWomen">Women</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="category" id="catKids" value="Kids">
+                                <label class="form-check-label" for="catKids">Kids</label>
+                            </div>
+                        </div>
+
+                        <!-- Type Filter -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold">Product Type</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="type" id="typeAll" value="" checked>
+                                <label class="form-check-label" for="typeAll">All</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="type" id="typeShirts" value="SHIRTS">
+                                <label class="form-check-label" for="typeShirts">Shirts</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="type" id="typePants" value="PANTS">
+                                <label class="form-check-label" for="typePants">Pants</label>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-dark w-100" id="applyFilters">Apply Filters</button>
+                        <button class="btn btn-outline-dark w-100 mt-2" id="clearFilters">Clear Filters</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="mb-0"><span id="productCount">0</span> Products Found</h5>
+                    <select class="form-select w-auto" id="sortBy">
+                        <option value="name">Name (A-Z)</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                    </select>
+                </div>
+
+                <!-- Products Container -->
+                <div id="productsContainer" class="row g-4">
+                    <!-- Loading Spinner -->
+                    <div class="col-12 text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white">
+        <div class="container py-4">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <p class="mb-0">&copy; 2025 AUROVA. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { auth, onAuthStateChanged } from './js/firebase-config.js';
+        import { getAllProducts } from './js/products.js';
+        import { addToCart } from './js/cart.js';
+        import { notify } from './js/notifications.js';
+        
+        let allProducts = [];
+        
+        // Update navigation based on auth state
+        onAuthStateChanged(auth, (user) => {
+            const authNav = document.getElementById('authNav');
+            if (user) {
+                authNav.innerHTML = '<a class="nav-link text-dark" href="account.html">Account</a>';
+            } else {
+                authNav.innerHTML = '<a class="nav-link text-dark" href="login.html">Login</a>';
+            }
+        });
+        
+        // Load all products
+        async function loadProducts() {
+            try {
+                allProducts = await fetchProducts();
+                applyFiltersAndSort();
+            } catch (error) {
+                console.error('Error loading products:', error);
+                document.getElementById('productsContainer').innerHTML = 
+                    '<div class="col-12 text-center"><p class="text-danger">Error loading products.</p></div>';
+            }
+        }
+        
+        // Apply filters and sorting
+        function applyFiltersAndSort() {
+            const category = document.querySelector('input[name="category"]:checked').value;
+            const type = document.querySelector('input[name="type"]:checked').value;
+            const sortBy = document.getElementById('sortBy').value;
+            
+            // Filter products
+            let filtered = allProducts.filter(product => {
+                const matchCategory = !category || product.category === category;
+                const matchType = !type || product.type === type;
+                return matchCategory && matchType;
+            });
+            
+            // Sort products
+            filtered.sort((a, b) => {
+                if (sortBy === 'name') {
+                    return a.name.localeCompare(b.name);
+                } else if (sortBy === 'price-low') {
+                    return a.price - b.price;
+                } else if (sortBy === 'price-high') {
+                    return b.price - a.price;
+                }
+                return 0;
+            });
+            
+            displayProducts(filtered);
+        }
+        
+        // Display products
+        function displayProducts(products) {
+            const container = document.getElementById('productsContainer');
+            document.getElementById('productCount').textContent = products.length;
+            
+            if (products.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center"><p class="text-muted">No products found matching your criteria.</p></div>';
+                return;
+            }
+            
+            container.innerHTML = products.map(product => `
+                <div class="col-md-6 col-lg-4">
+                    <div class="card product-card h-100">
+                        <img src="${product.imageUrl || 'https://via.placeholder.com/400x500/CCCCCC/000000?text=' + product.name}" 
+                             class="card-img-top" alt="${product.name}">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fw-bold">${product.name}</h5>
+                            <p class="card-text text-muted small">${product.category} - ${product.type}</p>
+                            <p class="card-text flex-grow-1">${product.description || 'Premium quality product'}</p>
+                            <div class="mt-auto">
+                                <p class="fw-bold fs-5 mb-2">₱${product.price.toFixed(2)}</p>
+                                <p class="text-muted small mb-2">Stock: ${product.stock}</p>
+                                <button class="btn btn-dark w-100 add-to-cart" 
+                                        data-product='${JSON.stringify(product)}'
+                                        ${product.stock === 0 ? 'disabled' : ''}>
+                                    ${product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add click listeners to "Add to Cart" buttons
+            document.querySelectorAll('.add-to-cart').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    const product = JSON.parse(this.dataset.product);
+                    try {
+                        await addToCart(product);
+                        notify.success(`${product.name} added to cart!`, 'Added to Cart');
+                    } catch (error) {
+                        notify.error(error.message, 'Error');
+                    }
+                });
+            });
+        }
+        
+        // Event listeners
+        document.getElementById('applyFilters').addEventListener('click', applyFiltersAndSort);
+        document.getElementById('clearFilters').addEventListener('click', () => {
+            document.getElementById('catAll').checked = true;
+            document.getElementById('typeAll').checked = true;
+            applyFiltersAndSort();
+        });
+        document.getElementById('sortBy').addEventListener('change', applyFiltersAndSort);
+        
+        // Check URL parameters for initial filters
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlCategory = urlParams.get('category');
+        const urlType = urlParams.get('type');
+        
+        if (urlCategory) {
+            const catRadio = document.querySelector(`input[name="category"][value="${urlCategory}"]`);
+            if (catRadio) catRadio.checked = true;
+        }
+        
+        if (urlType) {
+            const typeRadio = document.querySelector(`input[name="type"][value="${urlType}"]`);
+            if (typeRadio) typeRadio.checked = true;
+        }
+        
+        // Load products on page load
+        loadProducts();
+    </script>
+</body>
+</html>

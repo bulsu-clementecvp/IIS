@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AUROVA</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="dashboard.html">AUROVA Admin</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html" target="_blank">View Store</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../account.html">My Account</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="adminSignOut">Sign Out</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-light sidebar admin-sidebar">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="dashboard.html">
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="products.html">
+                                Manage Products
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="stock-management.html">
+                                Stock Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="inventory.html">
+                                Inventory
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="orders.html">
+                                Orders
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="manage-accounts.html">
+                                Manage Accounts
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2 fw-bold">Dashboard</h1>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card bg-dark text-white">
+                            <h3 id="totalProducts">0</h3>
+                            <p class="mb-0">Total Products</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card bg-light">
+                            <h3 id="totalOrders">0</h3>
+                            <p class="text-muted mb-0">Total Orders</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card bg-dark text-white">
+                            <h3 id="pendingOrders">0</h3>
+                            <p class="mb-0">Pending Orders</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card bg-light">
+                            <h3 id="totalRevenue">₱0.00</h3>
+                            <p class="text-muted mb-0">Total Revenue</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category Breakdown -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-dark text-white">
+                                <h5 class="mb-0">Products by Category</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-md-4">
+                                        <h4 class="fw-bold" id="menCount">0</h4>
+                                        <p class="text-muted">Men</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <h4 class="fw-bold" id="womenCount">0</h4>
+                                        <p class="text-muted">Women</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <h4 class="fw-bold" id="kidsCount">0</h4>
+                                        <p class="text-muted">Kids</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Recent Orders</h5>
+                                <a href="orders.html" class="btn btn-light btn-sm">View All</a>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-striped mb-0">
+                                        <thead class="bg-dark text-white">
+                                            <tr>
+                                                <th>Order ID</th>
+                                                <th>Customer</th>
+                                                <th>Date</th>
+                                                <th>Total</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recentOrdersTable">
+                                            <tr>
+                                                <td colspan="5" class="text-center py-4">
+                                                    <div class="spinner-border" role="status">
+                                                        <span class="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low Stock Alert -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card border-danger">
+                            <div class="card-header bg-danger text-white">
+                                <h5 class="mb-0">Low Stock Alert</h5>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-striped mb-0">
+                                        <thead class="bg-danger text-white">
+                                            <tr>
+                                                <th>Product Name</th>
+                                                <th>Category</th>
+                                                <th>Current Stock</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="lowStockTable">
+                                            <tr>
+                                                <td colspan="4" class="text-center py-3 text-muted">No low stock items</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { auth, onAuthStateChanged, db } from '../js/firebase-config.js';
+        import { doc, getDoc, collection, getDocs, query, orderBy, limit, where } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { logout } from '../js/auth.js';
+        
+        // Check admin authentication
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            // Check if user is admin
+            const userDoc = await getDoc(doc(db, 'users', user.uid));
+            if (!userDoc.exists() || userDoc.data().role !== 'admin') {
+                alert('Access denied. Admin privileges required.');
+                window.location.href = '../index.html';
+                return;
+            }
+            
+            loadDashboardData();
+        });
+        
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                await Promise.all([
+                    loadProductStats(),
+                    loadOrderStats(),
+                    loadRecentOrders(),
+                    loadLowStock()
+                ]);
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+        
+        // Load product statistics
+        async function loadProductStats() {
+            const productsSnapshot = await getDocs(collection(db, 'products'));
+            const products = [];
+            
+            productsSnapshot.forEach((doc) => {
+                products.push(doc.data());
+            });
+            
+            document.getElementById('totalProducts').textContent = products.length;
+            
+            // Category breakdown
+            const menCount = products.filter(p => p.category === 'Men').length;
+            const womenCount = products.filter(p => p.category === 'Women').length;
+            const kidsCount = products.filter(p => p.category === 'Kids').length;
+            
+            document.getElementById('menCount').textContent = menCount;
+            document.getElementById('womenCount').textContent = womenCount;
+            document.getElementById('kidsCount').textContent = kidsCount;
+        }
+        
+        // Load order statistics
+        async function loadOrderStats() {
+            const ordersSnapshot = await getDocs(collection(db, 'orders'));
+            const orders = [];
+            
+            ordersSnapshot.forEach((doc) => {
+                orders.push(doc.data());
+            });
+            
+            document.getElementById('totalOrders').textContent = orders.length;
+            
+            const pendingCount = orders.filter(o => o.status === 'pending').length;
+            document.getElementById('pendingOrders').textContent = pendingCount;
+            
+            const totalRevenue = orders.reduce((sum, order) => sum + order.totalAmount, 0);
+            document.getElementById('totalRevenue').textContent = `₱${totalRevenue.toFixed(2)}`;
+        }
+        
+        // Load recent orders
+        async function loadRecentOrders() {
+            const ordersQuery = query(
+                collection(db, 'orders'),
+                orderBy('orderDate', 'desc'),
+                limit(5)
+            );
+            
+            const ordersSnapshot = await getDocs(ordersQuery);
+            const orders = [];
+            
+            ordersSnapshot.forEach((doc) => {
+                orders.push({ id: doc.id, ...doc.data() });
+            });
+            
+            const tbody = document.getElementById('recentOrdersTable');
+            
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-3 text-muted">No orders yet</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = orders.map(order => {
+                const date = order.orderDate?.toDate ? order.orderDate.toDate().toLocaleDateString() : 'N/A';
+                const statusClass = order.status === 'delivered' ? 'success' : 
+                                   order.status === 'pending' ? 'warning' : 'info';
+                
+                return `
+                    <tr>
+                        <td><code>${order.id.substring(0, 8)}</code></td>
+                        <td>${order.customerEmail}</td>
+                        <td>${date}</td>
+                        <td class="fw-bold">₱${order.totalAmount.toFixed(2)}</td>
+                        <td><span class="badge bg-${statusClass}">${order.status.toUpperCase()}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Load low stock items (stock <= 10)
+        async function loadLowStock() {
+            const productsSnapshot = await getDocs(collection(db, 'products'));
+            const lowStockProducts = [];
+            
+            productsSnapshot.forEach((doc) => {
+                const product = doc.data();
+                if (product.stock <= 10) {
+                    lowStockProducts.push({ id: doc.id, ...product });
+                }
+            });
+            
+            const tbody = document.getElementById('lowStockTable');
+            
+            if (lowStockProducts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center py-3 text-success">All products are well stocked!</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = lowStockProducts.map(product => `
+                <tr>
+                    <td class="fw-bold">${product.name}</td>
+                    <td>${product.category}</td>
+                    <td><span class="badge bg-danger">${product.stock}</span></td>
+                    <td><a href="products.html" class="btn btn-outline-dark btn-sm">Restock</a></td>
+                </tr>
+            `).join('');
+        }
+        
+        // Sign out
+        document.getElementById('adminSignOut').addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to sign out?')) {
+                try {
+                    await logout();
+                    window.location.href = '../login.html';
+                } catch (error) {
+                    alert('Error signing out: ' + error.message);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

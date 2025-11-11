@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management - AUROVA Admin</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="dashboard.html">AUROVA Admin</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html" target="_blank">View Store</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../account.html">My Account</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="adminSignOut">Sign Out</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-light sidebar admin-sidebar">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="dashboard.html">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="products.html">Manage Products</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="stock-management.html">Stock Management</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="inventory.html">Inventory</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="orders.html">Orders</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="manage-accounts.html">Manage Accounts</a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2 fw-bold">Stock Management</h1>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="fw-bold mb-3">Bulk Stock Update</h5>
+                                <div class="row align-items-end">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Select Category</label>
+                                        <select class="form-select" id="bulkCategory">
+                                            <option value="">All Categories</option>
+                                            <option value="Men">Men</option>
+                                            <option value="Women">Women</option>
+                                            <option value="Kids">Kids</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Add/Remove Stock</label>
+                                        <input type="number" class="form-control" id="bulkAmount" placeholder="±10">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button class="btn btn-dark w-100" id="bulkUpdateBtn">Apply Bulk Update</button>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-outline-dark w-100" id="restockAllBtn">Restock All</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Alerts -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-danger text-white">
+                            <div class="card-body text-center">
+                                <h3 id="outOfStock">0</h3>
+                                <p class="mb-0">Out of Stock</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-warning">
+                            <div class="card-body text-center">
+                                <h3 id="lowStock">0</h3>
+                                <p class="mb-0">Low Stock (≤10)</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h3 id="goodStock">0</h3>
+                                <p class="mb-0">Well Stocked</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Table -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Product Stock Levels</h5>
+                                <div>
+                                    <button class="btn btn-light btn-sm" id="refreshBtn">Refresh</button>
+                                </div>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-striped mb-0">
+                                        <thead class="bg-dark text-white">
+                                            <tr>
+                                                <th>Product</th>
+                                                <th>Category</th>
+                                                <th>Type</th>
+                                                <th>Current Stock</th>
+                                                <th>Status</th>
+                                                <th>Quick Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="stockTable">
+                                            <tr>
+                                                <td colspan="6" class="text-center py-4">
+                                                    <div class="spinner-border" role="status">
+                                                        <span class="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Quick Update Modal -->
+    <div class="modal fade" id="quickUpdateModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">Quick Stock Update</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="quickUpdateForm">
+                        <input type="hidden" id="quickProductId">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Product: <span id="quickProductName"></span></label>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Current Stock: <span id="quickCurrentStock" class="fw-bold"></span></label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="quickNewStock" class="form-label">New Stock Amount</label>
+                            <input type="number" class="form-control form-control-lg" id="quickNewStock" min="0" required>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-dark btn-lg">Update Stock</button>
+                            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { auth, onAuthStateChanged, db } from '../js/firebase-config.js';
+        import { doc, getDoc, collection, getDocs, updateDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { logout } from '../js/auth.js';
+        
+        let allProducts = [];
+        let quickUpdateModal;
+        
+        // Check admin authentication
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            const userDoc = await getDoc(doc(db, 'users', user.uid));
+            if (!userDoc.exists() || userDoc.data().role !== 'admin') {
+                alert('Access denied. Admin privileges required.');
+                window.location.href = '../index.html';
+                return;
+            }
+            
+            loadStock();
+        });
+        
+        // Initialize modal
+        quickUpdateModal = new bootstrap.Modal(document.getElementById('quickUpdateModal'));
+        
+        // Load stock data
+        async function loadStock() {
+            try {
+                const productsSnapshot = await getDocs(collection(db, 'products'));
+                allProducts = [];
+                
+                productsSnapshot.forEach((doc) => {
+                    allProducts.push({ id: doc.id, ...doc.data() });
+                });
+                
+                updateStats();
+                displayStock();
+            } catch (error) {
+                console.error('Error loading stock:', error);
+                document.getElementById('stockTable').innerHTML = 
+                    '<tr><td colspan="6" class="text-center text-danger">Error loading stock data</td></tr>';
+            }
+        }
+        
+        // Update statistics
+        function updateStats() {
+            const outOfStock = allProducts.filter(p => p.stock === 0).length;
+            const lowStock = allProducts.filter(p => p.stock > 0 && p.stock <= 10).length;
+            const goodStock = allProducts.filter(p => p.stock > 10).length;
+            
+            document.getElementById('outOfStock').textContent = outOfStock;
+            document.getElementById('lowStock').textContent = lowStock;
+            document.getElementById('goodStock').textContent = goodStock;
+        }
+        
+        // Display stock table
+        function displayStock() {
+            const tbody = document.getElementById('stockTable');
+            
+            if (allProducts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No products found</td></tr>';
+                return;
+            }
+            
+            // Sort by stock level (lowest first)
+            const sorted = [...allProducts].sort((a, b) => a.stock - b.stock);
+            
+            tbody.innerHTML = sorted.map(product => {
+                const statusText = product.stock === 0 ? 'Out of Stock' : 
+                                  product.stock <= 10 ? 'Low Stock' : 'Good';
+                const statusClass = product.stock === 0 ? 'danger' : 
+                                   product.stock <= 10 ? 'warning' : 'success';
+                
+                return `
+                    <tr class="${product.stock === 0 ? 'table-danger' : product.stock <= 10 ? 'table-warning' : ''}">
+                        <td class="align-middle fw-bold">${product.name}</td>
+                        <td class="align-middle">${product.category}</td>
+                        <td class="align-middle">${product.type}</td>
+                        <td class="align-middle">
+                            <span class="badge bg-${statusClass} fs-6">${product.stock}</span>
+                        </td>
+                        <td class="align-middle">
+                            <span class="badge bg-${statusClass}">${statusText}</span>
+                        </td>
+                        <td class="align-middle">
+                            <button class="btn btn-sm btn-outline-dark me-1" 
+                                    onclick="quickAdd('${product.id}', ${product.stock})">+10</button>
+                            <button class="btn btn-sm btn-dark" 
+                                    onclick="openQuickUpdate('${product.id}', '${product.name}', ${product.stock})">
+                                Update
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Quick add 10 units
+        window.quickAdd = async function(productId, currentStock) {
+            try {
+                const newStock = currentStock + 10;
+                await updateDoc(doc(db, 'products', productId), { stock: newStock });
+                await loadStock();
+                alert('Added 10 units successfully!');
+            } catch (error) {
+                alert('Error updating stock: ' + error.message);
+            }
+        };
+        
+        // Open quick update modal
+        window.openQuickUpdate = function(productId, productName, currentStock) {
+            document.getElementById('quickProductId').value = productId;
+            document.getElementById('quickProductName').textContent = productName;
+            document.getElementById('quickCurrentStock').textContent = currentStock;
+            document.getElementById('quickNewStock').value = currentStock;
+            quickUpdateModal.show();
+        };
+        
+        // Quick update form
+        document.getElementById('quickUpdateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const productId = document.getElementById('quickProductId').value;
+            const newStock = parseInt(document.getElementById('quickNewStock').value);
+            
+            try {
+                await updateDoc(doc(db, 'products', productId), { stock: newStock });
+                alert('Stock updated successfully!');
+                quickUpdateModal.hide();
+                await loadStock();
+            } catch (error) {
+                alert('Error updating stock: ' + error.message);
+            }
+        });
+        
+        // Bulk update
+        document.getElementById('bulkUpdateBtn').addEventListener('click', async () => {
+            const category = document.getElementById('bulkCategory').value;
+            const amount = parseInt(document.getElementById('bulkAmount').value);
+            
+            if (!amount || amount === 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            if (!confirm(`Apply ${amount > 0 ? '+' : ''}${amount} to ${category || 'all'} products?`)) {
+                return;
+            }
+            
+            try {
+                const filtered = category ? 
+                    allProducts.filter(p => p.category === category) : 
+                    allProducts;
+                
+                for (const product of filtered) {
+                    const newStock = Math.max(0, product.stock + amount);
+                    await updateDoc(doc(db, 'products', product.id), { stock: newStock });
+                }
+                
+                alert('Bulk update completed!');
+                await loadStock();
+            } catch (error) {
+                alert('Error in bulk update: ' + error.message);
+            }
+        });
+        
+        // Restock all
+        document.getElementById('restockAllBtn').addEventListener('click', async () => {
+            if (!confirm('Set all products to 50 units?')) return;
+            
+            try {
+                for (const product of allProducts) {
+                    await updateDoc(doc(db, 'products', product.id), { stock: 50 });
+                }
+                
+                alert('All products restocked to 50 units!');
+                await loadStock();
+            } catch (error) {
+                alert('Error restocking: ' + error.message);
+            }
+        });
+        
+        // Refresh button
+        document.getElementById('refreshBtn').addEventListener('click', loadStock);
+        
+        // Sign out
+        document.getElementById('adminSignOut').addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to sign out?')) {
+                try {
+                    await logout();
+                    window.location.href = '../login.html';
+                } catch (error) {
+                    alert('Error signing out: ' + error.message);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
